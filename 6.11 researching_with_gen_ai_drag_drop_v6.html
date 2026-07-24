@@ -1,0 +1,249 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body, .wrap { font-family: 'Lato', sans-serif; font-size: 16px; }
+.wrap { padding: 1.75rem 0.5rem; max-width: 780px; margin: 0 auto; }
+
+.header { background: #26304b; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.header-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #c2e0f4; margin-bottom: 6px; }
+.header-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.header-sub { font-size: 14px; color: #a8bdd4; line-height: 1.5; }
+
+.columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1.5rem; }
+
+.col-head {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #fff; background: #3d4f6e; border-radius: 6px;
+  padding: 6px 12px; margin-bottom: 10px; display: inline-block;
+}
+
+.drag-item {
+  background: #26304b;
+  border: 2px solid #3d4f6e;
+  border-left: 4px solid #c2e0f4;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 15px;
+  font-family: 'Lato', sans-serif;
+  color: #fff;
+  cursor: grab;
+  margin-bottom: 8px;
+  user-select: none;
+  line-height: 1.4;
+  touch-action: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.drag-item:hover { background: #3d4f6e; border-left-color: #fff; }
+.drag-item.is-dragging { opacity: 0.25; }
+.drag-item.floating {
+  position: fixed; z-index: 9999; pointer-events: none;
+  opacity: 0.97; cursor: grabbing; margin: 0;
+  box-shadow: 0 8px 24px rgba(38,48,75,0.35);
+}
+
+.scenario-wrap {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.scenario-num { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3d4f6e; margin-bottom: 5px; }
+.scenario-label { font-size: 14px; color: var(--color-text-primary); line-height: 1.45; margin-bottom: 8px; font-family: 'Lato', sans-serif; }
+.drop-zone {
+  background: var(--color-background-primary);
+  border: 2px dashed #3d4f6e;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: 'Lato', sans-serif;
+  color: var(--color-text-tertiary);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+  transition: background 0.12s, border-color 0.12s;
+}
+.drop-zone .zone-label { font-size: 12px; color: var(--color-text-tertiary); font-style: italic; }
+.drop-zone.drag-over { background: rgba(38,48,75,0.06); border-color: #26304b; border-style: solid; }
+.drop-zone.filled { border-style: solid; border-color: #3d4f6e; }
+.drop-zone.correct { background: #eaf3de; border-color: #3B6D11; border-style: solid; }
+.drop-zone.incorrect { background: #fcebeb; border-color: #A32D2D; border-style: solid; }
+.drop-zone.correct .drag-item { background: #3B6D11; border-left-color: #9FE1CB; border-color: #27500A; }
+.drop-zone.incorrect .drag-item { background: #A32D2D; border-left-color: #F7C1C1; border-color: #791F1F; }
+
+.actions { display: flex; gap: 10px; margin-top: 1.5rem; }
+.btn { padding: 10px 22px; border-radius: 8px; font-size: 15px; font-family: 'Lato', sans-serif; font-weight: 700; cursor: pointer; border: 2px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); transition: background 0.12s; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn-primary { background: #26304b; color: #fff; border-color: #26304b; }
+.btn-primary:hover { background: #3d4f6e; border-color: #3d4f6e; }
+
+.score-bar { margin-top: 1.25rem; padding: 12px 16px; border-radius: 8px; font-size: 15px; font-family: 'Lato', sans-serif; display: none; line-height: 1.5; font-weight: 700; }
+.score-bar.show { display: block; }
+#bank { min-height: 40px; }
+</style>
+
+<div class="wrap">
+  <h2 class="sr-only">Drag and drop activity: match Gen AI research scenarios to best practices</h2>
+  <div class="header">
+    <div class="header-eyebrow">Interactive activity</div>
+    <div class="header-title">Researching with Gen AI</div>
+    <div class="header-sub">Match each research scenario to the correct best practice. Drag a card from the left and drop it into the matching scenario box.</div>
+  </div>
+  <div class="columns">
+    <div>
+      <span class="col-head">Best practices</span>
+      <div id="bank">
+        <div class="drag-item" data-id="a">Verify AI outputs against credible sources</div>
+        <div class="drag-item" data-id="b">Use AI to brainstorm, not as a final source</div>
+        <div class="drag-item" data-id="c">Always disclose AI use as per your institution's policy</div>
+        <div class="drag-item" data-id="d">Critically evaluate AI-generated citations</div>
+        <div class="drag-item" data-id="e">Use AI to help structure arguments, not replace them</div>
+      </div>
+    </div>
+    <div>
+      <span class="col-head">Scenarios</span>
+      <div class="scenario-wrap">
+        <div class="scenario-num">Scenario 01</div>
+        <div class="scenario-label">An AI tool provides a list of academic references for your topic.</div>
+        <div class="drop-zone" data-answer="d" id="zone1"><span class="zone-label">Drop best practice here</span></div>
+      </div>
+      <div class="scenario-wrap">
+        <div class="scenario-num">Scenario 02</div>
+        <div class="scenario-label">You ask an AI tool to summarise a broad research topic before you begin reading the literature.</div>
+        <div class="drop-zone" data-answer="b" id="zone2"><span class="zone-label">Drop best practice here</span></div>
+      </div>
+      <div class="scenario-wrap">
+        <div class="scenario-num">Scenario 03</div>
+        <div class="scenario-label">You ask AI to suggest a structure for your literature review before you start writing.</div>
+        <div class="drop-zone" data-answer="e" id="zone3"><span class="zone-label">Drop best practice here</span></div>
+      </div>
+      <div class="scenario-wrap">
+        <div class="scenario-num">Scenario 04</div>
+        <div class="scenario-label">AI generates a claim about a recent study you want to include.</div>
+        <div class="drop-zone" data-answer="a" id="zone4"><span class="zone-label">Drop best practice here</span></div>
+      </div>
+      <div class="scenario-wrap">
+        <div class="scenario-num">Scenario 05</div>
+        <div class="scenario-label">You submit an assignment that involved the use of an AI writing tool.</div>
+        <div class="drop-zone" data-answer="c" id="zone5"><span class="zone-label">Drop best practice here</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="checkBtn">Check answers</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+  <div class="score-bar" id="score-bar"></div>
+</div>
+
+<script>
+(function() {
+  let ghost = null, draggedEl = null, offsetX = 0, offsetY = 0;
+  function makeGhost(el, cx, cy) {
+    const r = el.getBoundingClientRect();
+    offsetX = cx - r.left; offsetY = cy - r.top;
+    ghost = el.cloneNode(true);
+    ghost.classList.add('floating');
+    ghost.style.width = r.width + 'px';
+    ghost.style.left = (cx - offsetX) + 'px';
+    ghost.style.top = (cy - offsetY) + 'px';
+    document.body.appendChild(ghost);
+  }
+  function moveGhost(cx, cy) {
+    if (!ghost) return;
+    ghost.style.left = (cx - offsetX) + 'px';
+    ghost.style.top = (cy - offsetY) + 'px';
+  }
+  function zoneAt(cx, cy) {
+    for (let z of document.querySelectorAll('.drop-zone')) {
+      const r = z.getBoundingClientRect();
+      if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return z;
+    }
+    const b = document.getElementById('bank').getBoundingClientRect();
+    if (cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom) return document.getElementById('bank');
+    return null;
+  }
+  function onDown(e) {
+    const item = e.target.closest('.drag-item');
+    if (!item || item.classList.contains('floating')) return;
+    e.preventDefault();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    draggedEl = item;
+    item.classList.add('is-dragging');
+    makeGhost(item, cx, cy);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onUp);
+  }
+  function onMove(e) {
+    if (!draggedEl) return;
+    e.preventDefault();
+    const cx = e.touches ? e.touches[0].clientX : e.clientX;
+    const cy = e.touches ? e.touches[0].clientY : e.clientY;
+    moveGhost(cx, cy);
+    document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+    const t = zoneAt(cx, cy);
+    if (t && t.classList.contains('drop-zone')) t.classList.add('drag-over');
+  }
+  function onUp(e) {
+    if (!draggedEl) return;
+    const cx = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+    const cy = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+    document.querySelectorAll('.drop-zone').forEach(z => z.classList.remove('drag-over'));
+    const target = zoneAt(cx, cy);
+    const bank = document.getElementById('bank');
+    if (target && target.classList.contains('drop-zone')) {
+      const existing = target.querySelector('.drag-item');
+      if (existing) bank.appendChild(existing);
+      target.innerHTML = '';
+      target.appendChild(draggedEl);
+      target.classList.add('filled');
+      target.classList.remove('correct', 'incorrect');
+    } else {
+      bank.appendChild(draggedEl);
+    }
+    draggedEl.classList.remove('is-dragging');
+    if (ghost) { ghost.remove(); ghost = null; }
+    draggedEl = null;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onUp);
+  }
+  document.addEventListener('mousedown', onDown);
+  document.addEventListener('touchstart', onDown, { passive: false });
+  document.getElementById('checkBtn').addEventListener('click', function() {
+    let correct = 0;
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+      const item = zone.querySelector('.drag-item');
+      if (item) {
+        if (item.dataset.id === zone.dataset.answer) { zone.classList.add('correct'); zone.classList.remove('incorrect'); correct++; }
+        else { zone.classList.add('incorrect'); zone.classList.remove('correct'); }
+      } else { zone.classList.remove('correct', 'incorrect'); }
+    });
+    const bar = document.getElementById('score-bar');
+    bar.classList.add('show');
+    if (correct === 5) {
+      bar.innerHTML = '&#10003; All 5 correct — great work!';
+      bar.style.background = '#eaf3de'; bar.style.color = '#27500A';
+    } else {
+      bar.innerHTML = correct + ' of 5 correct. Check the highlighted zones and try again.';
+      bar.style.background = 'var(--color-background-secondary)'; bar.style.color = 'var(--color-text-primary)';
+    }
+  });
+  document.getElementById('resetBtn').addEventListener('click', function() {
+    const bank = document.getElementById('bank');
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+      const item = zone.querySelector('.drag-item');
+      if (item) bank.appendChild(item);
+      zone.innerHTML = '<span class="zone-label">Drop best practice here</span>';
+      zone.classList.remove('filled', 'correct', 'incorrect');
+    });
+    document.getElementById('score-bar').classList.remove('show');
+  });
+})();
+</script>
